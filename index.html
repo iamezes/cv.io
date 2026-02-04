@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Antony Ezes De Sangha - CV Interactif</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="cv-container">
+
+    <header>
+        <div class="top-bar">
+            <button id="theme-toggle" class="theme-btn" title="Changer de thème">
+                🌙 Mode sombre
+            </button>
+        </div>
+
+        <div class="photo-wrapper">
+            <img src="https://media.licdn.com/dms/image/v2/D4E35AQHCoydf5KCsdw/profile-framedphoto-shrink_400_400/B4EZXD.5pQGgAg-/0/1742749801341?e=1770825600&v=beta&t=rczSVyFQgnkudP-YLoWYgyeEQV3dzk0WEqEcU9mC25c" alt="Antony Ezes De Sangha" class="photo">
+        </div>
+
+        <h1>ANTONY EZES DE SANGHA</h1>
+        <h2>ÉTUDIANT EN MASTÈRE INGÉNIEUR RÉSEAUX, SYSTÈMES & CYBERSÉCURITÉ</h2>
+        <p class="alternance">RECHERCHE UNE ALTERNANCE – SEPTEMBRE 2026</p>
+        <p class="rythme">Rythme : 1 semaine école / 3 semaines entreprise</p>
+
+        <div class="contact">
+            <p>06 02 86 90 75</p>
+            <p>desanghadan@gmail.com</p>
+            <p><a href="https://www.linkedin.com/in/ezes" target="_blank">@www.linkedin.com/in/ezes</a></p>
+            <p>TORCY, 77200</p>
+        </div>
+    </header>
+
+    <section class="objectif">
+        <h3>Mon Objectif</h3>
+        <p>Intégrer une équipe IT / Cloud / Cybersécurité afin de participer activement à l’administration, la sécurisation et l’évolution des infrastructures, tout en développant une expertise opérationnelle en environnement professionnel.</p>
+    </section>
+
+    <section class="section competences">
+        <h3>Mes Compétences</h3>
+
+        <ul id="liste-competences">
+            <li>TCP/IP, VLAN, VPN (IPSec, SSL) <button class="btn-delete">×</button></li>
+            <li>Routage & switching (Cisco, Aruba) <button class="btn-delete">×</button></li>
+            <li>Firewalls (Fortinet, pfSense) <button class="btn-delete">×</button></li>
+            <li>Windows Server (AD, DNS, DHCP, GPO) <button class="btn-delete">×</button></li>
+            <li>Linux (Debian, Ubuntu, CentOS) <button class="btn-delete">×</button></li>
+            <li>Virtualisation (VMware, Hyper-V, Proxmox) <button class="btn-delete">×</button></li>
+            <li>Sécurité des systèmes et réseaux <button class="btn-delete">×</button></li>
+            <li>AWS / Azure (bases à avancé) <button class="btn-delete">×</button></li>
+        </ul>
+
+        <p id="compteur-competences" class="compteur">Nombre de compétences : 8</p>
+
+        <div class="add-skill">
+            <input type="text" id="input-competence" placeholder="Ex: Terraform, Pentest, ...">
+            <button id="btn-ajouter">Ajouter une compétence</button>
+        </div>
+    </section>
+
+    <section class="section experiences">
+        <h3>Expériences Professionnelles</h3>
+        <div class="experience-item">
+            <strong>2025 – ADMINISTRATEUR RÉSEAUX & CYBERSÉCURITÉ</strong><br>DAN TECHNIC - Compiègne
+            <ul><li>Administration et sécurisation infrastructures</li><li>Firewalls & audits</li></ul>
+        </div>
+        <div class="experience-item">
+            <strong>2024-2025 – ADMINISTRATEUR SYSTÈMES & RÉSEAUX</strong><br>INSTITUT F2I - Vincennes
+            <ul><li>Serveurs Windows/Linux & AD</li><li>Support niveau 2/3</li></ul>
+        </div>
+        <div class="experience-item">
+            <strong>2023 – TECHNICIEN INFORMATIQUE / RÉSEAUX</strong><br>HMSH - Côte d'Ivoire
+            <ul><li>Support & déploiement</li><li>Maintenance réseau</li></ul>
+        </div>
+    </section>
+
+    <section class="section formation">
+        <h3>Formation</h3>
+        <div class="formation-item">
+            <strong>2025 – 2027</strong><br>Master Réseaux, Systèmes & Cybersécurité – IEF2I, Vincennes
+        </div>
+        <div class="formation-item">
+            <strong>2023</strong><br>Licence Informatique (Réseaux & Télécoms) – IUTT LOKO, Abidjan
+        </div>
+    </section>
+
+    <div class="actions">
+        <a href="mailto:desanghadan@gmail.com?subject=Demande%20alternance%20sept%202026&body=Bonjour%20Antony,%0A%0A..." 
+           class="btn btn-email">✉️ Envoyer un message</a>
+
+        <button id="btn-message" class="btn btn-message">Voir mon message</button>
+    </div>
+
+    <p id="message-affiche" class="message-cache">
+        Merci pour ce cours c'était super !
+    </p>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
