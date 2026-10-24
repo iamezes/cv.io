@@ -405,6 +405,8 @@ export const shoppingListItems = pgTable(
     note: text("note"),
     isManual: boolean("is_manual").notNull().default(false),
     userModified: boolean("user_modified").notNull().default(false),
+    /** Ligne calculée retirée par l'utilisateur (« j'en ai déjà ») : masquée et conservée lors des recalculs. */
+    dismissed: boolean("dismissed").notNull().default(false),
     checked: boolean("checked").notNull().default(false),
     checkedByUserId: uuid("checked_by_user_id").references(() => users.id, { onDelete: "set null" }),
     checkedAt: timestamp("checked_at", { withTimezone: true }),

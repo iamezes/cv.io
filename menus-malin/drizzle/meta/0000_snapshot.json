@@ -1,5 +1,5 @@
 {
-  "id": "f35c702e-786f-4c97-9cd6-232136b8c6e0",
+  "id": "b0b95194-26be-43b9-8976-10e7d1e1bef5",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -2046,6 +2046,13 @@
         },
         "user_modified": {
           "name": "user_modified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "dismissed": {
+          "name": "dismissed",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,

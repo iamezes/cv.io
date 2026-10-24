@@ -250,6 +250,7 @@ CREATE TABLE "shopping_list_items" (
 	"note" text,
 	"is_manual" boolean DEFAULT false NOT NULL,
 	"user_modified" boolean DEFAULT false NOT NULL,
+	"dismissed" boolean DEFAULT false NOT NULL,
 	"checked" boolean DEFAULT false NOT NULL,
 	"checked_by_user_id" uuid,
 	"checked_at" timestamp with time zone,
