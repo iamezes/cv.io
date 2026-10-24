@@ -47,13 +47,13 @@ export function PriceRow({
               <label className="label" htmlFor={`p-${ingredientId}`}>
                 Prix payé (€)
               </label>
-              <input id={`p-${ingredientId}`} name="priceEuros" type="number" min={0} step="0.01" required className="field w-28" inputMode="decimal" />
+              <input id={`p-${ingredientId}`} name="priceEuros" type="text" required className="field w-28" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
             </div>
             <div>
               <label className="label" htmlFor={`q-${ingredientId}`}>
                 pour
               </label>
-              <input id={`q-${ingredientId}`} name="quantity" type="number" min="0.01" step="any" defaultValue={defaultQuantity} className="field w-24" inputMode="decimal" />
+              <input id={`q-${ingredientId}`} name="quantity" type="text" defaultValue={defaultQuantity} className="field w-24" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
             </div>
             <div>
               <label className="label" htmlFor={`u-${ingredientId}`}>

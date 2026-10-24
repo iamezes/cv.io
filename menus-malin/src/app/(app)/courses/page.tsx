@@ -50,7 +50,7 @@ export default async function ShoppingPage() {
     else if (ing && unit === ing.baseUnit) quantityLabel = formatBaseQuantity(i.quantity, ing);
     else quantityLabel = formatQuantity(i.quantity, unit, ing?.pieceName);
     const details: string[] = [];
-    if (i.packs && ing?.packSize && !i.userModified) details.push(`${i.packs} × ${formatBaseQuantity(ing.packSize, ing)}`);
+    if (i.packs && i.packs > 1 && ing?.packSize && !i.userModified) details.push(`${i.packs} × ${formatBaseQuantity(ing.packSize, ing)}`);
     if (!i.isManual && i.kind === "achat" && i.fromPantryQuantity > 0 && ing) {
       details.push(`besoin ${formatBaseQuantity(i.neededQuantity, ing)}, dont ${formatBaseQuantity(i.fromPantryQuantity, ing)} au placard`);
     }

@@ -52,9 +52,6 @@ export async function syncShoppingList(ctx: HouseholdCtx, planId: string): Promi
     where: and(eq(shoppingLists.householdId, ctx.householdId), eq(shoppingLists.planId, planId)),
     orderBy: desc(shoppingLists.createdAt),
   });
-  // Une liste terminée n'est plus modifiée : les achats ont été ajoutés au placard.
-  if (list?.status === "done") return { listId: list.id, totalCents: list.estimatedCostCents };
-
   const computed = buildShoppingList(
     meals.map((m) => ({
       recipeId: m.recipeId,
@@ -69,12 +66,18 @@ export async function syncShoppingList(ctx: HouseholdCtx, planId: string): Promi
     prices,
   );
 
+  // Une liste terminée n'est plus modifiée (ses achats sont au placard). S'il reste des
+  // ingrédients à acheter, ils forment une liste complémentaire, calculée placard compris.
+  let title = `Courses du ${formatDate(plan.startDate)}`;
+  if (list?.status === "done") {
+    if (!computed.items.some((i) => i.kind === "achat")) return { listId: list.id, totalCents: 0 };
+    list = undefined;
+    title = `Courses complémentaires du ${formatDate(todayInParis())}`;
+  }
+
   return ctx.db.transaction(async (tx) => {
     if (!list) {
-      [list] = await tx
-        .insert(shoppingLists)
-        .values({ householdId: ctx.householdId, planId, title: `Courses du ${formatDate(plan.startDate)}` })
-        .returning();
+      [list] = await tx.insert(shoppingLists).values({ householdId: ctx.householdId, planId, title }).returning();
     }
     const listId = list.id;
     const existing = await tx.select().from(shoppingListItems).where(eq(shoppingListItems.listId, listId));
@@ -320,7 +323,14 @@ export async function completeShopping(ctx: HouseholdCtx, listId: string, input:
       .set({ status: "done", completedAt: new Date(), actualSpentCents: data.actualSpentEuros === null ? null : Math.round(data.actualSpentEuros * 100) })
       .where(and(eq(shoppingLists.id, listId), eq(shoppingLists.householdId, ctx.householdId)));
   });
-  return { addedToPantry: data.addToPantry ? bought.length : 0 };
+  // Les articles non achetés restent à acheter : liste complémentaire recalculée.
+  const list = await ctx.db.query.shoppingLists.findFirst({ where: eq(shoppingLists.id, listId) });
+  let remainingItems = 0;
+  if (list?.planId && data.addToPantry) {
+    const next = await syncShoppingList(ctx, list.planId);
+    if (next.listId !== listId) remainingItems = (await listItems(ctx, next.listId)).filter((i) => i.kind === "achat").length;
+  }
+  return { addedToPantry: data.addToPantry ? bought.length : 0, remainingItems };
 }
 
 /** Saisie ou correction du montant dépensé, y compris après la fin des courses. */

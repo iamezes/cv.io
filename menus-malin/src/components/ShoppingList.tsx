@@ -183,7 +183,7 @@ export function ShoppingList({ listId, items, canEdit, readOnly }: { listId: str
                           <label className="label" htmlFor={`q-${item.id}`}>
                             Quantité
                           </label>
-                          <input id={`q-${item.id}`} name="quantity" type="number" step="any" min={0} defaultValue={item.quantity} className="field w-28" inputMode="decimal" />
+                          <input id={`q-${item.id}`} name="quantity" type="text" defaultValue={item.quantity} className="field w-28" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
                         </div>
                         <div>
                           <label className="label" htmlFor={`u-${item.id}`}>
@@ -221,7 +221,7 @@ export function ShoppingList({ listId, items, canEdit, readOnly }: { listId: str
             <label htmlFor="new-qty" className="label">
               Quantité
             </label>
-            <input id="new-qty" name="quantity" type="number" min={0} step="any" defaultValue={1} className="field" inputMode="decimal" />
+            <input id="new-qty" name="quantity" type="text" defaultValue={1} className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
           </div>
           <div>
             <label htmlFor="new-unit" className="label">

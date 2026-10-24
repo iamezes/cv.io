@@ -64,13 +64,16 @@ export async function restoreDismissedAction(_: ActionState, fd: FormData): Prom
 
 export async function completeShoppingAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return withHousehold("shopper", async (ctx) => {
-    const { addedToPantry } = await completeShopping(ctx, str(fd, "listId"), {
+    const { addedToPantry, remainingItems } = await completeShopping(ctx, str(fd, "listId"), {
       actualSpentEuros: str(fd, "actualSpentEuros").replace(",", "."),
       addToPantry: str(fd, "addToPantry") === "on",
     });
     refresh();
     revalidatePath("/placard");
-    return addedToPantry ? `Courses terminées ! ${addedToPantry} article(s) ajouté(s) au placard.` : "Courses terminées !";
+    const parts = ["Courses terminées !"];
+    if (addedToPantry) parts.push(`${addedToPantry} article(s) ajouté(s) au placard.`);
+    if (remainingItems) parts.push(`${remainingItems} article(s) restent à acheter dans une liste complémentaire.`);
+    return parts.join(" ");
   });
 }
 

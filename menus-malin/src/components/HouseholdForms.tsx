@@ -89,14 +89,14 @@ export function HouseholdForm({ values, next, submitLabel = "Enregistrer", disab
           <input
             id="weeklyBudgetEuros"
             name="weeklyBudgetEuros"
-            type="number"
-            min={5}
-            max={2000}
-            step="0.5"
+            type="text"
+           
+           
+           
             required
             defaultValue={values ? values.weeklyBudgetCents / 100 : 60}
             className="field"
-            inputMode="decimal"
+            inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?"
             aria-describedby="budget-hint"
           />
           <p id="budget-hint" className="hint">

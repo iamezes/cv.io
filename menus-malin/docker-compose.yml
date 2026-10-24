@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: menus
+      POSTGRES_PASSWORD: menus
+      POSTGRES_DB: menus_malin
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  app:
+    build: .
+    depends_on: [db]
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://menus:menus@db:5432/menus_malin
+      APP_URL: http://localhost:3000
+    env_file:
+      - path: .env
+        required: false
+volumes:
+  pgdata:

@@ -41,7 +41,7 @@ export function GeneratePlanForm({
           <label htmlFor="budgetEuros" className="label">
             Budget du panier (€)
           </label>
-          <input id="budgetEuros" name="budgetEuros" type="number" min={0} step="0.5" defaultValue={defaults.budgetEuros} className="field" inputMode="decimal" />
+          <input id="budgetEuros" name="budgetEuros" type="text" defaultValue={defaults.budgetEuros} className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
         </div>
       </div>
       <fieldset>

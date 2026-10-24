@@ -101,6 +101,13 @@ describe("parcours complet", () => {
     expect((await listPantry(ctx)).length).toBeGreaterThan(pantryBefore);
     expect(await spentThisWeek(ctx)).toBe(5840);
 
+    // Les articles non achetés passent dans une liste complémentaire, sans ce qui a été acheté
+    const follow = (await getCurrentList(ctx))!;
+    expect(follow.list.id).not.toBe(list.list.id);
+    expect(follow.list.status).toBe("open");
+    expect(follow.items.map((i) => i.ingredientId)).toContain(achats[1].ingredientId);
+    for (const bought of achats.slice(2)) expect(follow.items.map((i) => i.ingredientId)).not.toContain(bought.ingredientId);
+
     // Cuisiner un repas déduit les ingrédients du placard
     const plan = await getPlan(ctx, regenerated.planId);
     const target = plan.meals.find((m) => m.recipeId !== "x")!;

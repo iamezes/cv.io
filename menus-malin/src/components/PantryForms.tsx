@@ -74,7 +74,7 @@ export function PantryAddForm({ ingredients }: { ingredients: PickerIngredient[]
         <label htmlFor="pantry-qty" className="label">
           Quantité
         </label>
-        <input id="pantry-qty" name="quantity" type="number" min="0.01" step="any" required className="field" inputMode="decimal" defaultValue={1} />
+        <input id="pantry-qty" name="quantity" type="text" required className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" defaultValue={1} />
       </div>
       <div>
         <label htmlFor="pantry-unit" className="label">
@@ -174,7 +174,7 @@ export function PantryRow({ row, ingredient, canEdit }: { row: PantryRowView; in
             <label className="label" htmlFor={`use-${row.id}`}>
               Quantité utilisée ({unitLabel(row.unit, ingredient ?? null)})
             </label>
-            <input id={`use-${row.id}`} name="quantity" type="number" min="0.01" step="any" max={row.quantity} defaultValue={row.quantity} className="field w-32" inputMode="decimal" />
+            <input id={`use-${row.id}`} name="quantity" type="text" defaultValue={row.quantity} className="field w-32" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
           </div>
           <SubmitButton className="btn-secondary btn-sm">Valider</SubmitButton>
         </ActionForm>
@@ -187,7 +187,7 @@ export function PantryRow({ row, ingredient, canEdit }: { row: PantryRowView; in
             <label className="label" htmlFor={`q-${row.id}`}>
               Quantité
             </label>
-            <input id={`q-${row.id}`} name="quantity" type="number" min="0.01" step="any" defaultValue={row.quantity} className="field" inputMode="decimal" />
+            <input id={`q-${row.id}`} name="quantity" type="text" defaultValue={row.quantity} className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
           </div>
           <div>
             <label className="label" htmlFor={`u-${row.id}`}>

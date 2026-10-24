@@ -16,7 +16,7 @@ export function PremiumPriceForm({ priceCents }: { priceCents: number }) {
         <label htmlFor="priceEuros" className="label">
           Tarif mensuel TTC (€)
         </label>
-        <input id="priceEuros" name="priceEuros" type="number" min={0.5} max={100} step="0.01" defaultValue={(priceCents / 100).toFixed(2)} className="field w-36" inputMode="decimal" />
+        <input id="priceEuros" name="priceEuros" type="text" defaultValue={(priceCents / 100).toFixed(2).replace(".", ",")} className="field w-36" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
       </div>
       <SubmitButton>Mettre à jour</SubmitButton>
     </ActionForm>
@@ -78,13 +78,13 @@ export function DefaultPriceForm({ ingredients }: { ingredients: PickerIngredien
         <label htmlFor="dp-price" className="label">
           Prix (€)
         </label>
-        <input id="dp-price" name="priceEuros" type="number" min={0} step="0.01" required className="field" inputMode="decimal" />
+        <input id="dp-price" name="priceEuros" type="text" required className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
       </div>
       <div>
         <label htmlFor="dp-qty" className="label">
           Pour
         </label>
-        <input id="dp-qty" name="quantity" type="number" min="0.01" step="any" defaultValue={1} className="field" inputMode="decimal" />
+        <input id="dp-qty" name="quantity" type="text" defaultValue={1} className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
       </div>
       <div>
         <label htmlFor="dp-unit" className="label">

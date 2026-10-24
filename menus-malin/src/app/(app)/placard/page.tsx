@@ -24,19 +24,19 @@ export default async function PantryPage() {
   const stocks = pd.input.pantry;
 
   const rows: PantryRowView[] = (await listPantry(ctx)).map((r) => {
-        const ing = pd.ingredients.get(r.ingredientId);
-        return {
-          id: r.id,
-          ingredientId: r.ingredientId,
-          name: ing?.name ?? r.ingredientId,
-          quantity: r.quantity,
-          unit: r.unit,
-          quantityLabel: formatQuantity(r.quantity, r.unit as Unit, ing?.pieceName),
-          expiresOn: r.expiresOn,
-          location: r.location,
-          daysLeft: r.expiresOn ? daysBetween(today, r.expiresOn) : null,
-        };
-      });
+    const ing = pd.ingredients.get(r.ingredientId);
+    return {
+      id: r.id,
+      ingredientId: r.ingredientId,
+      name: ing?.name ?? r.ingredientId,
+      quantity: r.quantity,
+      unit: r.unit,
+      quantityLabel: formatQuantity(r.quantity, r.unit as Unit, ing?.pieceName),
+      expiresOn: r.expiresOn,
+      location: r.location,
+      daysLeft: r.expiresOn ? daysBetween(today, r.expiresOn) : null,
+    };
+  });
 
   const soon = expiringSoon(stocks, today, 3);
   const allowed = filterRecipes(pd.recipes, pd.ingredients, pd.input.constraints).allowed.map((a) => a.recipe);

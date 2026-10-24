@@ -12,14 +12,14 @@ export function CompleteShoppingForm({ listId, estimatedCents }: { listId: strin
         <label htmlFor="spent" className="label">
           Montant réellement dépensé (€)
         </label>
-        <input id="spent" name="actualSpentEuros" type="number" min={0} step="0.01" placeholder={(estimatedCents / 100).toFixed(2)} className="field" inputMode="decimal" aria-describedby="spent-hint" />
+        <input id="spent" name="actualSpentEuros" type="text" placeholder={(estimatedCents / 100).toFixed(2).replace(".", ",")} className="field" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" aria-describedby="spent-hint" />
         <p id="spent-hint" className="hint">
           Facultatif, modifiable ensuite. Il sert à suivre votre budget réel.
         </p>
       </div>
       <label className="flex items-start gap-2 text-sm text-ink-soft">
         <input type="checkbox" name="addToPantry" defaultChecked className="mt-0.5 h-4 w-4 accent-herb" />
-        Ajouter les articles cochés à mon placard (avec une date limite estimée pour les produits frais)
+        Ajouter les articles cochés à mon placard (avec une date limite estimée pour les produits frais). Les articles non cochés passent dans une liste complémentaire.
       </label>
       <SubmitButton className="btn-primary w-full" pendingLabel="Enregistrement…">
         J'ai terminé mes courses
@@ -36,7 +36,7 @@ export function SpentForm({ listId, actualCents }: { listId: string; actualCents
         <label htmlFor="spent-edit" className="label">
           Montant dépensé (€)
         </label>
-        <input id="spent-edit" name="actualSpentEuros" type="number" min={0} step="0.01" defaultValue={actualCents !== null ? (actualCents / 100).toFixed(2) : ""} className="field w-40" inputMode="decimal" />
+        <input id="spent-edit" name="actualSpentEuros" type="text" defaultValue={actualCents !== null ? (actualCents / 100).toFixed(2).replace(".", ",") : ""} className="field w-40" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" />
       </div>
       <SubmitButton className="btn-secondary">Enregistrer</SubmitButton>
     </ActionForm>
