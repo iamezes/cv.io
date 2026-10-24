@@ -1,7 +1,7 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "@/db";
-import { passwordResetTokens, sessions, users } from "@/db/schema";
+import { householdMembers, households, passwordResetTokens, sessions, users } from "@/db/schema";
 import { appUrl, sendEmail } from "../email";
 import { AppError } from "../errors";
 import { DUMMY_HASH, PASSWORD_MIN_LENGTH, hashPassword, verifyPassword } from "../password";
@@ -138,4 +138,24 @@ export async function changePassword(db: Database, userId: string, current: stri
 
 function toPublic(u: typeof users.$inferSelect): PublicUser {
   return { id: u.id, email: u.email, name: u.name, isAdmin: u.isAdmin, activeHouseholdId: u.activeHouseholdId };
+}
+
+/**
+ * Supprime le compte. Les foyers dont l'utilisateur est seul membre sont supprimés ;
+ * s'il est responsable d'un foyer partagé, il doit d'abord retirer les autres membres.
+ */
+export async function deleteAccount(db: Database, userId: string, password: string): Promise<void> {
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
+  if (!user || !(await verifyPassword(password, user.passwordHash))) throw new AppError("Mot de passe incorrect.");
+  const owned = await db.select({ householdId: householdMembers.householdId }).from(householdMembers).where(and(eq(householdMembers.userId, userId), eq(householdMembers.role, "owner")));
+  const toDelete: string[] = [];
+  for (const { householdId } of owned) {
+    const [{ value }] = await db.select({ value: count() }).from(householdMembers).where(eq(householdMembers.householdId, householdId));
+    if (value > 1) throw new AppError("Vous êtes responsable d'un foyer partagé : retirez d'abord les autres membres.", "conflict");
+    toDelete.push(householdId);
+  }
+  await db.transaction(async (tx) => {
+    if (toDelete.length) await tx.delete(households).where(inArray(households.id, toDelete));
+    await tx.delete(users).where(eq(users.id, userId));
+  });
 }

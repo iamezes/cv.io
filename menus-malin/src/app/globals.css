@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fff8f0;
+  --color-sand: #f6ecdf;
+  --color-sand-strong: #ecdcc8;
+  --color-line: #e5d3bd;
+  --color-ink: #2b2118;
+  --color-ink-soft: #5c4a3a;
+  --color-muted: #7a6656;
+  --color-brand: #b94e27;
+  --color-brand-strong: #933b1b;
+  --color-brand-soft: #fbe3d6;
+  --color-herb: #4d6b3f;
+  --color-herb-soft: #e3eedb;
+  --color-honey: #8a5a00;
+  --color-honey-soft: #fdf0cf;
+  --color-danger: #a8261b;
+  --color-danger-soft: #fde4e1;
+  --font-sans: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream text-ink antialiased;
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+  h1, h2, h3 {
+    @apply text-ink;
+    letter-spacing: -0.01em;
+  }
+  input, select, textarea {
+    @apply text-ink;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-white p-4 shadow-[0_1px_0_rgba(43,33,24,0.04)] sm:p-5;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-strong;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-white text-ink hover:bg-sand;
+}
+
+@utility btn-ghost {
+  @apply btn px-3 text-ink-soft hover:bg-sand;
+}
+
+@utility btn-danger {
+  @apply btn border border-danger/30 bg-white text-danger hover:bg-danger-soft;
+}
+
+@utility btn-sm {
+  @apply min-h-9 px-3 py-1.5 text-sm;
+}
+
+@utility field {
+  @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-ink-soft;
+}
+
+@utility hint {
+  @apply mt-1 text-sm text-muted;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-soft;
+}
+
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+
+@utility skeleton {
+  @apply animate-pulse rounded-xl bg-sand-strong/60;
+}

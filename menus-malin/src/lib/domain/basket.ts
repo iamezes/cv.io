@@ -123,3 +123,24 @@ export function formatEuros(cents: number, opts: { signed?: boolean } = {}): str
   if (cents < 0) return `−${s}`;
   return opts.signed && cents > 0 ? `+${s}` : s;
 }
+
+/**
+ * Coût des quantités réellement utilisées par une recette (sans arrondi au conditionnement).
+ * Sert à comparer les recettes entre elles ; le budget, lui, porte sur le panier réel.
+ */
+export function usedIngredientsCost(
+  needs: { ingredientId: string; quantityBase: number }[],
+  prices: Map<string, PriceInfo>,
+): { cents: number; complete: boolean } {
+  let cents = 0;
+  let complete = true;
+  for (const n of needs) {
+    const p = prices.get(n.ingredientId);
+    if (!p) {
+      complete = false;
+      continue;
+    }
+    cents += n.quantityBase * unitPriceCents(p);
+  }
+  return { cents: Math.round(cents), complete };
+}
