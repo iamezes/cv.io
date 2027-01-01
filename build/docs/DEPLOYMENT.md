@@ -18,7 +18,7 @@
 ## 2. Stripe
 
 1. En mode test, créez un webhook vers `https://votre-domaine/api/stripe/webhook`.
-2. Événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`.
+2. Événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`.
 3. Les offres n'ont pas à être créées dans Stripe : le prix vient de l'administration.
 
 ## 3. Vercel

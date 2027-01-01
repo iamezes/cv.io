@@ -5,14 +5,15 @@ Exécuté le 1er janvier 2027 sur une base vierge, avec Supabase en local (Postg
 | Suite | Résultat |
 |---|---|
 | Typage, lint, `npm audit` | Aucune erreur, 0 vulnérabilité connue |
-| Unitaires, sécurité, paiements (`npm test`) | 20 sur 20 |
-| Parcours navigateur, Chromium (`npm run test:e2e`) | 7 sur 7 |
+| Unitaires, sécurité, paiements (`npm test`) | 22 sur 22 |
+| Parcours navigateur, Chromium (`npm run test:e2e`) | 8 sur 8 |
 
 ## Couvert
 
 - **Sécurité** : contenu payant et brouillons invisibles sans droit ; impossibilité de changer son rôle, ses droits, une commande ou un prix ; cloisonnement entre membres ; fichiers privés illisibles directement ; redirections externes refusées ; HTML injecté dans un contenu non exécuté.
-- **Paiements** : signature invalide refusée ; montant ou session erronés refusés ; événements rejoués et simultanés traités une fois ; paiement différé ; remboursement partiel et total ; déduction de 97 € sur une offre à 267 € ; fermeture d'une commande précédente.
-- **Parcours** : inscription avec lien email réel, mot de passe oublié, achat jusqu'à l'accès, apprentissage, favoris, historique, reprise vidéo, création de contenus et dépôt de fichier en administration, gestion d'un membre.
+- **Paiements** : signature invalide refusée ; montant ou session erronés refusés ; événements rejoués et simultanés traités une fois ; paiement différé ; remboursement partiel et total ; déduction de 97 € sur une offre à 267 € ; fermeture d'une commande précédente ; litige ouvert, gagné, perdu, rejoué ou livré en retard.
+- **Parcours** : inscription avec lien email réel, mot de passe oublié, achat jusqu'à l'accès, apprentissage, favoris, historique, reprise vidéo, création de contenus et dépôt de fichier en administration, gestion d'un membre, suppression de compte.
+- **Vérifié à la main** : la base refuse la suppression du dernier administrateur.
 - **Responsive** : 30 pages sans débordement à 360, 820 et 1440 px ni erreur de console, menu mobile.
 
 ## Non testé

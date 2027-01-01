@@ -46,6 +46,7 @@ describe("élévation de privilèges", () => {
     const args = { p_event: "x", p_order: crypto.randomUUID(), p_session: "x", p_intent: "x", p_amount: 1, p_currency: "eur", p_receipt: "" };
     expect((await member.client.rpc("fulfill_order", args)).error).toBeTruthy();
     expect((await member.client.rpc("record_refund", { p_intent: "x", p_refunded: 1 })).error).toBeTruthy();
+    expect((await member.client.rpc("record_dispute", { p_intent: "x", p_dispute: "x", p_status: "won", p_amount: 1 })).error).toBeTruthy();
     expect((await member.client.from("orders").insert({ user_id: member.id, email: "x", offer_name: "x", product_ids: [], amount_cents: 0, currency: "eur", status: "paid" })).error).toBeTruthy();
   });
 

@@ -37,6 +37,7 @@ Un **droit** (`products`) est l'unité de permission. Une **offre** ouvre un ou 
 3. Stripe appelle `/api/stripe/webhook`, dont la signature est vérifiée.
 4. `fulfill_order` contrôle session, montant et devise, puis enregistre paiement et droits dans une seule transaction. Un événement rejoué est ignoré.
 5. Un remboursement total retire les droits de la commande. Un remboursement partiel est enregistré sans rien retirer.
+6. Un litige suspend les droits de la commande (`record_dispute`). Les événements rejoués ou livrés dans le désordre sont sans effet.
 
 ## Fichiers
 

@@ -94,3 +94,47 @@ test("recommencer une commande ferme la précédente", async () => {
   const rows = await ok(service.from("orders").select("status").eq("user_id", user.id).order("created_at"));
   expect(rows.map((r) => r.status)).toEqual(["expired", "pending"]);
 });
+
+test("litige : suspendu, rétabli si gagné, retiré si perdu", async () => {
+  const user = await makeUser();
+  const { o, paid } = await order(user.id);
+  const dispute = (type: string, status: string, id = "dp_1") =>
+    handleStripeEvent(event(`charge.dispute.${type}`, { id: `${id}_${o.id}`, payment_intent: paid.payment_intent, status, amount: 9700 }));
+  const open = async () => (await ok(user.client.from("resource_contents").select("*").eq("resource_id", c.resource.id))).length;
+  await handleStripeEvent(event("checkout.session.completed", paid));
+
+  expect(await dispute("created", "warning_needs_response")).toBe("ignored");
+  expect(await open()).toBe(1);
+  expect(await dispute("created", "needs_response")).toBe("open");
+  expect([await open(), await status(o.id)]).toEqual([0, "disputed"]);
+  // Un webhook de paiement rejoué ne rouvre pas l'accès.
+  expect(await handleStripeEvent(event("checkout.session.completed", paid))).toBe("already_disputed");
+  expect(await open()).toBe(0);
+
+  expect(await dispute("closed", "won")).toBe("won");
+  expect([await open(), await status(o.id)]).toEqual([1, "paid"]);
+  expect(await dispute("created", "needs_response")).toBe("unchanged"); // livré en retard
+  expect(await open()).toBe(1);
+
+  expect(await dispute("created", "needs_response", "dp_2")).toBe("open");
+  expect(await dispute("closed", "lost", "dp_2")).toBe("lost");
+  expect([await open(), await status(o.id)]).toEqual([0, "disputed"]);
+  const p = await ok(service.from("payments").select("dispute_status, lost_cents").eq("order_id", o.id).single());
+  expect(p).toEqual({ dispute_status: "lost", lost_cents: 9700 });
+});
+
+test("gagner un litige ne rouvre ni un accès révoqué à la main, ni une commande remboursée", async () => {
+  const admin = await makeUser("admin");
+  for (const kind of ["revoke", "refund"] as const) {
+    const user = await makeUser();
+    const { o, paid } = await order(user.id);
+    const dispute = (type: string, s: string) => handleStripeEvent(event(`charge.dispute.${type}`, { id: `dp_${o.id}`, payment_intent: paid.payment_intent, status: s, amount: 9700 }));
+    await handleStripeEvent(event("checkout.session.completed", paid));
+    await dispute("created", "needs_response");
+    if (kind === "revoke") await ok(admin.client.rpc("admin_set_access", { p_user: user.id, p_product: c.product.id, p_granted: false }));
+    else await handleStripeEvent(event("charge.refunded", { payment_intent: paid.payment_intent, amount_refunded: 9700 }));
+    await dispute("closed", "won");
+    expect(await ok(user.client.from("resource_contents").select("*").eq("resource_id", c.resource.id))).toEqual([]);
+    expect(await status(o.id)).toBe(kind === "revoke" ? "paid" : "refunded");
+  }
+});

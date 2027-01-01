@@ -1,6 +1,6 @@
 # Base de données
 
-Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonctions, RLS, données de référence.
+Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonctions, RLS, données de référence, puis litiges et suppression de compte.
 
 ## Tables
 
@@ -36,9 +36,20 @@ Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonc
 |---|---|
 | `course_progress`, `my_products`, `touch_last_seen`, `track_resource_view` | Membre |
 | `admin_set_role`, `admin_set_access`, `admin_set_offer_products`, `admin_stats` | Administrateur |
-| `fulfill_order`, `record_refund` | Serveur |
+| `fulfill_order`, `record_refund`, `record_dispute` | Serveur |
 
 Les fonctions d'autorisation sont dans le schéma `app`, que l'API n'expose pas.
+
+## Suppression d'un compte
+
+| Données | Devenir |
+|---|---|
+| Profil, droits, progression, favoris, téléchargements, activité | Effacés |
+| Commandes expirées ou échouées | Effacées |
+| Commandes payées, remboursées ou en litige, paiements | Conservés sans lien avec le compte. L'email d'achat reste sur la commande |
+| Journal d'administration | Conservé, email de la personne remplacé |
+
+La durée de conservation des commandes est à fixer par l'exploitant et à indiquer dans la politique de confidentialité. Aucune purge automatique n'existe. Les données détenues par Stripe ne sont pas effacées par BUILD.
 
 ## Évolution
 

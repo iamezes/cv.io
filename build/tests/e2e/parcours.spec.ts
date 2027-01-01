@@ -81,6 +81,7 @@ test("achat, accès après webhook, apprentissage, remboursement", async ({ page
   await expect(page).toHaveURL(/commande/); // la case est obligatoire
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /Payer 97/ }).click();
+  await page.waitForURL(/checkout\.stripe\.com/);
   await expect.poll(async () => (await service.from("orders").select("stripe_session_id").eq("user_id", user.id)).data?.[0]?.stripe_session_id).toBeTruthy();
   const order = await ok(service.from("orders").select("*").eq("user_id", user.id).single());
 
@@ -220,4 +221,37 @@ test("la vidéo hébergée reprend où l'élève s'est arrêté", async ({ page 
   await expect.poll(async () => (await service.from("lesson_progress").select("position_seconds").eq("user_id", user.id).single()).data?.position_seconds).toBe(20);
   await page.reload();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(20);
+});
+
+test("un membre supprime son compte ; seule la trace comptable reste", async ({ page }) => {
+  const c = await makeContent();
+  const [user, admin] = await Promise.all([makeUser(), makeUser("admin")]);
+  const base = { user_id: user.id, email: user.email, offer_name: "Offre", product_ids: [c.product.id], amount_cents: 9700, currency: "eur" };
+  const paid = await ok(service.from("orders").insert({ ...base, status: "paid" }).select().single());
+  const expired = await ok(service.from("orders").insert({ ...base, status: "expired" }).select().single());
+  await ok(service.from("payments").insert({ order_id: paid.id, user_id: user.id, stripe_payment_intent_id: `pi_${paid.id}`, amount_cents: 9700, currency: "eur" }).select());
+  await ok(service.from("user_entitlements").insert({ user_id: user.id, product_id: c.product.id, order_id: paid.id }).select());
+  await ok(admin.client.rpc("admin_set_access", { p_user: user.id, p_product: c.product.id, p_granted: true }));
+  await ok(user.client.from("lesson_progress").insert({ user_id: user.id, lesson_id: c.preview.id, status: "completed" }).select());
+
+  await signIn(page, user.email, "/espace/profil");
+  await page.getByText("Supprimer mon compte", { exact: true }).click();
+  await page.getByLabel("Ton mot de passe actuel").fill("mauvais-mot-de-passe");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByText("Mot de passe incorrect.")).toBeVisible();
+  await page.getByLabel("Ton mot de passe actuel").fill(PASSWORD);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await expect(page.getByText("Ton compte a été supprimé.")).toBeVisible();
+  await page.goto("/espace");
+  await expect(page).toHaveURL(/connexion/);
+
+  expect((await service.auth.admin.getUserById(user.id)).data.user).toBeNull();
+  for (const t of ["lesson_progress", "user_entitlements"] as const) expect(await ok(service.from(t).select("*").eq("user_id", user.id))).toEqual([]);
+  const orders = await ok(service.from("orders").select("id, user_id, email").in("id", [paid.id, expired.id]));
+  expect(orders).toEqual([{ id: paid.id, user_id: null, email: user.email }]);
+  const logs = await ok(service.from("activity_logs").select("label").eq("entity_id", user.id));
+  expect(logs.length).toBeGreaterThan(1);
+  expect(logs.every((l) => l.label === "Compte supprimé")).toBe(true);
 });

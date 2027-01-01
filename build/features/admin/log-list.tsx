@@ -4,6 +4,7 @@ const verbs: Record<string, string> = {
   insert: "Création", update: "Modification", delete: "Suppression", "role.changed": "Changement de rôle", "access.granted": "Accès accordé", "access.revoked": "Accès révoqué",
   "lesson.completed": "Chapitre terminé", "resource.viewed": "Ressource consultée", "resource.downloaded": "Ressource téléchargée", "document.downloaded": "Document téléchargé",
   "order.paid": "Paiement confirmé", "order.refunded": "Remboursement", "order.partially_refunded": "Remboursement partiel",
+  "dispute.open": "Litige ouvert", "dispute.won": "Litige gagné", "dispute.lost": "Litige perdu", "account.deleted": "Suppression",
 };
 const nouns: Record<string, string> = {
   products: "droit d'accès", offers: "offre", offer_products: "contenu d'offre", courses: "formation", course_modules: "module", lessons: "chapitre", lesson_contents: "contenu de chapitre",

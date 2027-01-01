@@ -265,14 +265,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"currency": string,"id": string,"order_id": string,"receipt_url": string | null,"refunded_cents": number,"status": Database["public"]['Enums']["payment_status"],"stripe_payment_intent_id": string,"updated_at": string,"user_id": string | null
+                    "amount_cents": number,"created_at": string,"currency": string,"dispute_status": Database["public"]['Enums']["dispute_status"] | null,"id": string,"lost_cents": number,"order_id": string,"receipt_url": string | null,"refunded_cents": number,"status": Database["public"]['Enums']["payment_status"],"stripe_dispute_id": string | null,"stripe_payment_intent_id": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"currency": string,"id"?: string,"order_id": string,"receipt_url"?: string | null,"refunded_cents"?: number,"status"?: Database["public"]['Enums']["payment_status"],"stripe_payment_intent_id": string,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents": number,"created_at"?: string,"currency": string,"dispute_status"?: Database["public"]['Enums']["dispute_status"] | null,"id"?: string,"lost_cents"?: number,"order_id": string,"receipt_url"?: string | null,"refunded_cents"?: number,"status"?: Database["public"]['Enums']["payment_status"],"stripe_dispute_id"?: string | null,"stripe_payment_intent_id": string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"order_id"?: string,"receipt_url"?: string | null,"refunded_cents"?: number,"status"?: Database["public"]['Enums']["payment_status"],"stripe_payment_intent_id"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"dispute_status"?: Database["public"]['Enums']["dispute_status"] | null,"id"?: string,"lost_cents"?: number,"order_id"?: string,"receipt_url"?: string | null,"refunded_cents"?: number,"status"?: Database["public"]['Enums']["payment_status"],"stripe_dispute_id"?: string | null,"stripe_payment_intent_id"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -455,14 +455,14 @@ isOneToOne: false
                   ]
                 },"user_entitlements": {
                   Row: {
-                    "granted_at": string,"granted_by": string | null,"id": string,"order_id": string | null,"product_id": string,"revoked_at": string | null,"user_id": string
+                    "granted_at": string,"granted_by": string | null,"id": string,"order_id": string | null,"product_id": string,"revoked_at": string | null,"suspended_by_dispute": boolean,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"order_id"?: string | null,"product_id": string,"revoked_at"?: string | null,"user_id": string
+                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"order_id"?: string | null,"product_id": string,"revoked_at"?: string | null,"suspended_by_dispute"?: boolean,"user_id": string
                   }
                   Update: {
-                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"order_id"?: string | null,"product_id"?: string,"revoked_at"?: string | null,"user_id"?: string
+                    "granted_at"?: string,"granted_by"?: string | null,"id"?: string,"order_id"?: string | null,"product_id"?: string,"revoked_at"?: string | null,"suspended_by_dispute"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -546,6 +546,9 @@ isOneToOne: false
 "my_products":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"record_dispute":
+{ Args: { "p_amount": number,"p_dispute": string,"p_intent": string,"p_status": Database["public"]['Enums']["dispute_status"] }; Returns: string
+                           },
 "record_refund":
 { Args: { "p_intent": string,"p_refunded": number }; Returns: string
                            },
@@ -557,7 +560,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "access_level": "public"|"member"|"product","difficulty": "debutant"|"intermediaire"|"avance","order_status": "pending"|"paid"|"failed"|"expired"|"refunded","payment_status": "succeeded"|"partially_refunded"|"refunded","progress_status": "in_progress"|"completed"
+            "access_level": "public"|"member"|"product","difficulty": "debutant"|"intermediaire"|"avance","dispute_status": "open"|"won"|"lost","order_status": "pending"|"paid"|"failed"|"expired"|"refunded"|"disputed","payment_status": "succeeded"|"partially_refunded"|"refunded","progress_status": "in_progress"|"completed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -673,7 +676,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "access_level": ["public", "member", "product"],"difficulty": ["debutant", "intermediaire", "avance"],"order_status": ["pending", "paid", "failed", "expired", "refunded"],"payment_status": ["succeeded", "partially_refunded", "refunded"],"progress_status": ["in_progress", "completed"]
+            "access_level": ["public", "member", "product"],"difficulty": ["debutant", "intermediaire", "avance"],"dispute_status": ["open", "won", "lost"],"order_status": ["pending", "paid", "failed", "expired", "refunded", "disputed"],"payment_status": ["succeeded", "partially_refunded", "refunded"],"progress_status": ["in_progress", "completed"]
           }
         }
 } as const

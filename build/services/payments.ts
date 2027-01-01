@@ -102,7 +102,7 @@ export async function createCheckout(user: Buyer, offerSlug: string) {
 }
 
 /** Ferme les pages de paiement restées ouvertes, pour qu'on ne puisse pas payer deux fois. */
-async function closeOpenSessions(userId: string) {
+export async function closeOpenSessions(userId: string) {
   const db = createAdminClient();
   const { data, error } = await db.from("orders").select("id, stripe_session_id").eq("user_id", userId).eq("status", "pending");
   if (error) throw new Error(error.message);
@@ -120,6 +120,12 @@ async function closeOpenSessions(userId: string) {
     await db.from("orders").update({ status: "expired" }).eq("id", order.id).eq("status", "pending");
   }
   return true;
+}
+
+/** Les simples demandes d'information (warning_*) ne débitent rien : l'accès reste ouvert. */
+function disputeStatus(status: string) {
+  if (status === "won" || status === "lost") return status;
+  return status === "needs_response" || status === "under_review" ? "open" : null;
 }
 
 const idOf = (ref: string | { id: string } | null) => (typeof ref === "string" ? ref : ref?.id);
@@ -166,6 +172,22 @@ export async function handleStripeEvent(event: Stripe.Event) {
       const { data, error } = await db.rpc("record_refund", {
         p_intent: intent,
         p_refunded: charge.amount_refunded,
+      });
+      if (error) throw new Error(error.message);
+      return data;
+    }
+    case "charge.dispute.created":
+    case "charge.dispute.updated":
+    case "charge.dispute.closed": {
+      const dispute = event.data.object;
+      const intent = idOf(dispute.payment_intent);
+      const status = disputeStatus(dispute.status);
+      if (!intent || !status) return "ignored";
+      const { data, error } = await db.rpc("record_dispute", {
+        p_intent: intent,
+        p_dispute: dispute.id,
+        p_status: status,
+        p_amount: dispute.amount,
       });
       if (error) throw new Error(error.message);
       return data;

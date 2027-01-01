@@ -2,11 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/env";
 import { safeNext } from "@/lib/utils";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireUser } from "@/services/auth";
+import { closeOpenSessions } from "@/services/payments";
 import type { FormState } from "@/lib/form";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Adresse email invalide."));
@@ -101,4 +104,34 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   if (error) return fail(undefined, fields);
   revalidatePath("/espace", "layout");
   return { success: "Profil enregistré.", fields: { full_name: input.data } };
+}
+
+/** Suppression définitive. Le mot de passe est redemandé : une session laissée ouverte ne suffit pas. */
+export async function deleteAccount(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser("/espace/profil");
+  if (form.get("confirm") !== "on") return { error: "Coche la case pour confirmer la suppression." };
+  // Client séparé : vérifier le mot de passe ne doit pas remplacer la session en cours.
+  const check = createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error: passwordError } = await check.auth.signInWithPassword({ email: user.email, password: text(form, "password") });
+  if (passwordError) return passwordError.code === "invalid_credentials" || !text(form, "password") ? { error: "Mot de passe incorrect." } : fail(passwordError.code);
+
+  const admin = createAdminClient();
+  if (user.role_id === "admin") {
+    const { count, error } = await admin.from("profiles").select("id", { count: "exact", head: true }).eq("role_id", "admin");
+    if (error) return fail(undefined);
+    if ((count ?? 0) <= 1) return { error: "Tu es le seul administrateur. Nomme quelqu'un d'autre avant de supprimer ton compte." };
+  }
+  // Sans cela, une page de paiement encore ouverte pourrait débiter un compte supprimé.
+  if (!(await closeOpenSessions(user.id))) return { error: "Un paiement est en cours de confirmation. Réessaie dans quelques minutes." };
+
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) {
+    console.error("Suppression de compte", user.id, error.message);
+    return fail(undefined);
+  }
+  await (await createClient()).auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/connexion?compte=supprime");
 }

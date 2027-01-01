@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { FormMessage, Input, SubmitButton } from "@/components/form";
-import { requestReset, signIn, signUp, updatePassword, updateProfile } from "./actions";
+import { deleteAccount, requestReset, signIn, signUp, updatePassword, updateProfile } from "./actions";
 
 const query = (next?: string) => (next ? `?next=${encodeURIComponent(next)}` : "");
 const link = "text-accent-soft underline underline-offset-4";
@@ -71,6 +71,21 @@ export function ProfileForm({ name }: { name: string }) {
       <Input label="Nom" name="full_name" autoComplete="name" required maxLength={120} defaultValue={state?.fields?.full_name ?? name} />
       <FormMessage state={state} />
       <SubmitButton>Enregistrer</SubmitButton>
+    </form>
+  );
+}
+
+export function DeleteAccountForm() {
+  const [state, action] = useActionState(deleteAccount, undefined);
+  return (
+    <form action={action} className="space-y-5">
+      <Input label="Ton mot de passe actuel" name="password" type="password" autoComplete="current-password" required />
+      <label className="flex gap-3 text-[15px] leading-relaxed text-ink-2">
+        <input type="checkbox" name="confirm" required className="check mt-0.5" />
+        <span>Je comprends que mes accès, achats compris, sont perdus définitivement et sans remboursement automatique.</span>
+      </label>
+      <FormMessage state={state} />
+      <SubmitButton className="btn-danger" pending="Suppression…">Supprimer définitivement mon compte</SubmitButton>
     </form>
   );
 }

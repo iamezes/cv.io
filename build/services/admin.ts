@@ -15,7 +15,7 @@ export async function adminDb() {
 
 export type Stats = {
   users: number; active_members: number; courses: number; courses_draft: number; resources: number; resources_draft: number;
-  orders_paid: number; orders_pending: number; revenue: Record<string, number>; lessons_completed: number; downloads: number;
+  orders_paid: number; orders_pending: number; disputes_open: number; revenue: Record<string, number>; lessons_completed: number; downloads: number;
   months: { month: string; signups: number; revenue: number }[];
 };
 export async function getStats() {
@@ -99,7 +99,7 @@ export async function listOrders({ q, status, page }: { q: string; status: strin
   const db = await createClient();
   let query = db.from("orders").select("*, payments(*)").order("created_at", { ascending: false });
   if (q) query = query.ilike("email", `%${escapeLike(q)}%`);
-  if (["pending", "paid", "failed", "expired", "refunded"].includes(status)) query = query.eq("status", status as "paid");
+  if (["pending", "paid", "failed", "expired", "refunded", "disputed"].includes(status)) query = query.eq("status", status as "paid");
   return must(await query.range((page - 1) * SIZE, page * SIZE));
 }
 

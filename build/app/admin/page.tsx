@@ -12,8 +12,8 @@ export default async function AdminHome() {
     <>
       <PageHeader title="Vue d'ensemble" actions={<><Link href="/admin/ressources/nouveau" className="btn btn-ghost btn-sm">Ajouter une ressource</Link><Link href="/admin/formations/nouveau" className="btn btn-accent btn-sm">Créer une formation</Link></>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Stat label="Chiffre d'affaires" value={revenue.length ? revenue.map(([c, v]) => formatPrice(v, c)).join(" + ") : formatPrice(0)} note="Paiements confirmés, remboursements déduits" />
-        <Stat label="Commandes payées" value={s.orders_paid} note={`${s.orders_pending} en attente`} />
+        <Stat label="Chiffre d'affaires" value={revenue.length ? revenue.map(([c, v]) => formatPrice(v, c)).join(" + ") : formatPrice(0)} note="Paiements confirmés, remboursements et litiges perdus déduits" />
+        <Stat label="Commandes payées" value={s.orders_paid} note={`${s.orders_pending} en attente, ${plural(s.disputes_open, "litige ouvert", "litiges ouverts")}`} />
         <Stat label="Utilisateurs" value={s.users} />
         <Stat label="Membres actifs" value={s.active_members} note="Venus dans les 30 derniers jours" />
         <Stat label="Formations publiées" value={s.courses} note={plural(s.courses_draft, "brouillon")} />

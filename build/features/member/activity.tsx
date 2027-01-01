@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/utils";
 const actions: Record<string, string> = {
   "lesson.completed": "Chapitre terminé", "resource.viewed": "Ressource consultée", "resource.downloaded": "Ressource téléchargée",
   "document.downloaded": "Document téléchargé", "order.paid": "Achat confirmé", "order.refunded": "Achat remboursé", "order.partially_refunded": "Remboursement partiel",
+  "dispute.open": "Paiement contesté", "dispute.won": "Contestation close, accès rétabli", "dispute.lost": "Contestation close, accès retiré",
 };
 
 export function ActivityList({ items }: { items: { id: number; action: string; label: string; created_at: string }[] }) {
