@@ -46,6 +46,7 @@ test("inscription, confirmation par email, déconnexion, mot de passe oublié", 
 
   await page.goto(await mailLink(email, "Confirme"));
   await expect(page.getByRole("heading", { name: "Bonjour Camille." })).toBeVisible();
+  expect(await mailLink(email, "est prêt")).toMatch(/\/espace$/); // email de bienvenue
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await page.waitForURL("/");
   await page.goto("/espace/profil");
@@ -97,8 +98,9 @@ test("achat, accès après webhook, apprentissage, remboursement", async ({ page
   await expect(page.getByText(`SECRET ${c.preview.title}`)).toBeVisible();
   await page.getByRole("button", { name: "J'ai terminé" }).click();
   await expect(page.getByText(`SECRET ${c.lesson.title}`)).toBeVisible();
+  await page.goto("/espace/progression");
+  await expect(page.getByRole("progressbar", { name: `Progression de ${c.course.title}` })).toHaveAttribute("aria-valuenow", "50");
   await page.goto("/espace");
-  await expect(page.getByRole("progressbar", { name: "Progression générale" })).toHaveAttribute("aria-valuenow", "50");
   await expect(page.getByRole("heading", { name: c.lesson.title })).toBeVisible();
   await page.getByRole("link", { name: "Reprendre ce chapitre" }).click();
   await expect(page.getByText(`SECRET ${c.lesson.title}`)).toBeVisible();
@@ -217,6 +219,8 @@ test("la vidéo hébergée reprend où l'élève s'est arrêté", async ({ page 
   await page.goto(`/espace/formations/${c.course.slug}/${c.preview.id}`);
   const video = page.locator("video");
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
+  // La page est interactive une fois l'ouverture du chapitre enregistrée.
+  await expect.poll(async () => (await service.from("lesson_progress").select("lesson_id").eq("user_id", user.id)).data?.length).toBe(1);
   await video.evaluate((v: HTMLVideoElement) => { v.currentTime = 20; });
   await expect.poll(async () => (await service.from("lesson_progress").select("position_seconds").eq("user_id", user.id).single()).data?.position_seconds).toBe(20);
   await page.reload();
@@ -254,4 +258,37 @@ test("un membre supprime son compte ; seule la trace comptable reste", async ({ 
   const logs = await ok(service.from("activity_logs").select("label").eq("entity_id", user.id));
   expect(logs.length).toBeGreaterThan(1);
   expect(logs.every((l) => l.label === "Compte supprimé")).toBe(true);
+});
+
+test("un administrateur importe des fichiers Markdown après aperçu, et supprime un membre", async ({ page }) => {
+  const s = crypto.randomUUID().slice(0, 8);
+  const [admin, member] = await Promise.all([makeUser("admin"), makeUser()]);
+  await signIn(page, admin.email, "/admin/import");
+  const md = (name: string, text: string) => ({ name, mimeType: "text/markdown", buffer: Buffer.from(text) });
+  const course = `---\ntype: formation\ntitre: Importée ${s}\nacces: membres\n---\n# Module A\n## Chapitre A\nTexte importé\n`;
+  const input = page.locator("input[type=file]");
+  await input.setInputFiles([md("cours.md", course), md("faux.md", "# sans en-tête")]);
+  await expect(page.getByText("À ajouter : 1 module, 1 chapitre.")).toBeVisible();
+  await expect(page.getByText("Le fichier doit commencer par un en-tête")).toBeVisible();
+  expect(await ok(service.from("courses").select("id").eq("slug", `importee-${s}`))).toEqual([]); // l'aperçu n'écrit rien
+  await page.getByRole("button", { name: "Importer 1 fichier" }).click();
+  await expect(page.getByText("1 module ajouté, 1 chapitre ajouté")).toBeVisible();
+  await input.setInputFiles([md("cours.md", course)]);
+  await expect(page.getByText("1 module déjà présent : ignoré.")).toBeVisible();
+
+  await page.goto("/admin/contenus");
+  await page.getByLabel("Mentions légales").fill("Éditeur : [À COMPLÉTER : nom]");
+  await page.getByRole("button", { name: /Enregistrer/ }).first().click();
+  await expect(page.getByText("Un texte contient encore")).toBeVisible();
+
+  await page.goto(`/admin/utilisateurs/${admin.id}`);
+  await expect(page.getByRole("heading", { name: "Rôle" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Supprimer ce compte" })).toHaveCount(0);
+  await page.goto(`/admin/utilisateurs/${member.id}`);
+  await page.getByRole("button", { name: "Supprimer ce compte" }).click();
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await page.waitForURL("/admin/utilisateurs");
+  expect((await service.auth.admin.getUserById(member.id)).data.user).toBeNull();
+  const [log] = await ok(service.from("activity_logs").select("actor_id").eq("action", "account.deleted").eq("entity_id", member.id));
+  expect(log.actor_id).toBe(admin.id);
 });

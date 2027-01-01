@@ -14,6 +14,7 @@ export default async function Method() {
         <h1 className="title-lg">Le business d&apos;abord, <span className="shine">les outils après.</span></h1>
         <p className="mt-6 text-lg text-ink-2">Les outils changent chaque semaine. Un problème bien choisi, une offre claire et une livraison qui se répète restent.</p>
       </div>
+      <h2 className="sr-only">Les quatre étapes</h2>
       <MethodSteps />
       {methode && <div className="mx-auto mt-20 max-w-3xl"><Markdown>{methode}</Markdown></div>}
       <div className="card mx-auto mt-16 max-w-3xl p-8">

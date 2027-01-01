@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, BadgeEuro, BookOpen, ChartColumn, CircleHelp, FileText, Folder, GraduationCap, KeyRound, LayoutDashboard, MessageSquareQuote, Receipt, ScrollText, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, BadgeEuro, BookOpen, ChartColumn, CircleHelp, FileText, FileInput, Folder, GraduationCap, KeyRound, LayoutDashboard, MessageSquareQuote, Receipt, ScrollText, Sparkles, Trash2, Users } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { requireAdmin } from "@/services/auth";
 
@@ -18,6 +18,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         { href: "/admin/formations", label: "Formations", icon: <GraduationCap /> },
         { href: "/admin/ressources", label: "Ressources", icon: <BookOpen /> },
         { href: "/admin/categories", label: "Catégories", icon: <Folder /> },
+        { href: "/admin/import", label: "Importer", icon: <FileInput /> },
+        { href: "/admin/fichiers", label: "Fichiers inutilisés", icon: <Trash2 /> },
       ] },
       { title: "Commerce", items: [
         { href: "/admin/offres", label: "Offres", icon: <BadgeEuro /> },

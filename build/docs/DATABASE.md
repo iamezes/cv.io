@@ -1,6 +1,6 @@
 # Base de données
 
-Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonctions, RLS, données de référence, puis litiges et suppression de compte.
+Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonctions, RLS, données de référence, litiges et suppression de compte, puis import et fichiers.
 
 ## Tables
 
@@ -35,7 +35,7 @@ Migrations dans `supabase/migrations`, à appliquer dans l'ordre : schéma, fonc
 | Fonction | Appelant |
 |---|---|
 | `course_progress`, `my_products`, `touch_last_seen`, `track_resource_view` | Membre |
-| `admin_set_role`, `admin_set_access`, `admin_set_offer_products`, `admin_stats` | Administrateur |
+| `admin_set_role`, `admin_set_access`, `admin_set_offer_products`, `admin_import_course`, `admin_import_resource`, `admin_orphan_files`, `admin_stats` | Administrateur |
 | `fulfill_order`, `record_refund`, `record_dispute` | Serveur |
 
 Les fonctions d'autorisation sont dans le schéma `app`, que l'API n'expose pas.

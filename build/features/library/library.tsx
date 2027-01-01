@@ -50,6 +50,7 @@ export function Library({ resources, categories, favorites, base, initialCategor
           ))}
         </div>
       )}
+      <h2 className="sr-only">Résultats</h2>
       <p role="status" className="mb-4 text-sm text-ink-3">{plural(shown.length, "ressource")}</p>
       {shown.length ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

@@ -32,6 +32,7 @@ export function CourseBrowser({ courses, catalogue }: { courses: MemberCourse[];
           <option value="title">Titre, A à Z</option>
         </select>
       </div>
+      <h2 className="sr-only">Résultats</h2>
       {shown.length ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{shown.map((c) => <MemberCourseCard key={c.id} course={c} />)}</div>
         : <Empty title="Aucune formation ne correspond.">Essaie un autre mot ou retire un filtre.</Empty>}
     </>

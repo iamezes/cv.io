@@ -9,7 +9,7 @@ test("aucun débordement horizontal ni erreur console, du mobile au bureau", asy
   page.on("console", (m) => m.type() === "error" && problems.push(`${page.url()} ${m.text()}`));
   page.on("pageerror", (e) => problems.push(`${page.url()} ${e.message}`));
   const visitor = ["/", "/methode", "/formations", `/formations/${c.course.slug}`, `/formations/${c.course.slug}/${c.preview.id}`, "/ressources", `/ressources/${c.resource.slug}`, "/tarifs", "/faq", "/cgv", "/credits", "/connexion", "/inscription"];
-  const signed = ["/espace", "/espace/formations", "/espace/catalogue", `/espace/formations/${c.course.slug}`, `/espace/formations/${c.course.slug}/${c.lesson.id}`, "/espace/bibliotheque", "/espace/achats", "/espace/profil", "/espace/progression", "/admin", "/admin/statistiques", "/admin/utilisateurs", "/admin/commandes", "/admin/offres", `/admin/formations/${c.course.id}`, `/admin/ressources/${c.resource.id}`, "/admin/contenus"];
+  const signed = ["/espace", "/espace/formations", "/espace/catalogue", `/espace/formations/${c.course.slug}`, `/espace/formations/${c.course.slug}/${c.lesson.id}`, "/espace/bibliotheque", "/espace/achats", "/espace/profil", "/espace/progression", "/admin", "/admin/statistiques", "/admin/utilisateurs", "/admin/commandes", "/admin/offres", `/admin/formations/${c.course.id}`, `/admin/ressources/${c.resource.id}`, "/admin/contenus", "/admin/import", "/admin/fichiers"];
   const visit = async (paths: string[]) => {
     for (const path of paths)
       for (const width of [360, 820, 1440]) {

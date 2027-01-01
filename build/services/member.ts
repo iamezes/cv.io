@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { must } from "./db";
 import { requireUser } from "./auth";
-import { getCourses } from "./content";
+import { getCourse, getCourses } from "./content";
 
 type Gated = { access: "public" | "member" | "product"; product_id: string | null };
 
@@ -55,4 +55,13 @@ export async function getOrders() {
   const user = await requireUser();
   const db = await createClient();
   return must(await db.from("orders").select("*, payments(*)").eq("user_id", user.id).order("created_at", { ascending: false }));
+}
+
+/** Chapitre à proposer sur le tableau de bord : le dernier ouvert, ou le suivant à faire s'il est terminé. */
+export async function getResumeLesson(slug: string, lastLesson: string) {
+  const lessons = (await getCourse(slug))?.course_modules.flatMap((m) => m.lessons) ?? [];
+  const progress = await getLessonProgress(lessons.map((l) => l.id));
+  const todo = (l: (typeof lessons)[number]) => progress.get(l.id)?.status !== "completed";
+  const index = lessons.findIndex((l) => l.id === lastLesson);
+  return lessons.slice(Math.max(index, 0)).find(todo) ?? lessons.find(todo) ?? lessons[index];
 }

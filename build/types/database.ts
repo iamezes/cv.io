@@ -523,7 +523,18 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_set_access":
+            "admin_import_course":
+{ Args: { "p_course": Json,"p_publish"?: boolean }; Returns: Json
+                           },
+"admin_import_resource":
+{ Args: { "p_resource": Json }; Returns: Json
+                           },
+"admin_orphan_files":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bucket": string,"created_at": string,"path": string,"size": number
+            }[]
+                           },
+"admin_set_access":
 { Args: { "p_granted": boolean,"p_product": string,"p_user": string }; Returns: undefined
                            },
 "admin_set_offer_products":

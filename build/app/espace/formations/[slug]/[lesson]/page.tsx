@@ -27,7 +27,7 @@ export default async function LessonPage({ params }: Props) {
   const reachable = (l?: (typeof lessons)[number]) => (l && (accessible || l.is_preview) ? `/espace/formations/${slug}/${l.id}` : undefined);
   const currentModule = course.course_modules.find((m) => m.id === lesson.module_id);
   const mine = progress.get(id);
-  const outline = <Outline course={course} accessible={accessible} progress={progress} current={id} />;
+  const outline = <><h2 className="sr-only">Programme</h2><Outline course={course} accessible={accessible} progress={progress} current={id} /></>;
   return (
     <div className="grid gap-10 xl:grid-cols-[1fr_320px]">
       <article className="min-w-0">

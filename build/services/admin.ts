@@ -60,6 +60,11 @@ export async function getOfferProducts(offerId: string) {
   return (must(await (await adminDb()).from("offer_products").select("product_id").eq("offer_id", offerId)) as { product_id: string }[]).map((r) => r.product_id);
 }
 
+export async function listOrphanFiles() {
+  await requireAdmin();
+  return must(await (await createClient()).rpc("admin_orphan_files"));
+}
+
 const SIZE = 30;
 export const PAGE_SIZE = SIZE;
 

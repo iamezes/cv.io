@@ -5,18 +5,17 @@ import { ActivityList } from "@/features/member/activity";
 import { MemberCourseCard } from "@/features/member/course-row";
 import { ResourceCard } from "@/features/library/resource-card";
 import { FavoriteButton } from "@/features/library/favorite-button";
-import { createClient } from "@/lib/supabase/server";
 import { plural } from "@/lib/utils";
 import { requireUser } from "@/services/auth";
 import { getResources } from "@/services/content";
-import { getAccess, getActivity, getFavoriteIds, getMemberCourses } from "@/services/member";
+import { getAccess, getActivity, getFavoriteIds, getMemberCourses, getResumeLesson } from "@/services/member";
 
 export default async function Dashboard() {
   const user = await requireUser();
   const [courses, resources, favorites, activity, can] = await Promise.all([getMemberCourses(), getResources(), getFavoriteIds(), getActivity(6), getAccess()]);
   const mine = courses.filter((c) => c.accessible);
   const last = mine.filter((c) => c.lastLesson).sort((a, b) => (b.lastActivity ?? "").localeCompare(a.lastActivity ?? ""))[0];
-  const { data: lesson } = last ? await (await createClient()).from("lessons").select("title").eq("id", last.lastLesson!).maybeSingle() : { data: null };
+  const lesson = last && (await getResumeLesson(last.slug, last.lastLesson!));
   const total = mine.reduce((n, c) => n + c.total, 0);
   const done = mine.reduce((n, c) => n + c.completed, 0);
   const favorited = favorites.map((id) => resources.find((r) => r.id === id)).filter((r) => !!r).slice(0, 3);
@@ -31,7 +30,7 @@ export default async function Dashboard() {
           <section aria-label="Reprendre" className="card card-glow flex flex-col items-start p-7 sm:p-9">
             <p className="text-accent-soft">{last.title}</p>
             <h2 className="title-md mt-2 mb-7">{lesson.title}</h2>
-            <Link href={`/espace/formations/${last.slug}/${last.lastLesson}`} className="btn btn-primary mt-auto">Reprendre ce chapitre <ArrowRight size={17} aria-hidden /></Link>
+            <Link href={`/espace/formations/${last.slug}/${lesson.id}`} className="btn btn-primary mt-auto">Reprendre ce chapitre <ArrowRight size={17} aria-hidden /></Link>
           </section>
         ) : (
           <section aria-label="Commencer" className="card card-glow flex flex-col items-start p-7 sm:p-9">

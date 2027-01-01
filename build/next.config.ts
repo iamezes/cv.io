@@ -20,6 +20,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Import de formations volumineuses. Vercel plafonne à 4,5 Mo.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   turbopack: {
     root: __dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },

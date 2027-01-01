@@ -51,6 +51,13 @@ Les tests exigent Supabase en local et [stripe-mock](https://github.com/stripe/s
 `docker run -d -p 12111:12111 stripe/stripe-mock`, avec `STRIPE_API_BASE=http://127.0.0.1:12111` dans `.env.local`.
 Ils refusent de s'exécuter sur une base distante.
 
+Autres navigateurs : `BROWSER=firefox npm run test:e2e` ou `BROWSER=webkit`, après `npx playwright install firefox webkit`.
+
+## Contenus en brouillon
+
+- `content/ressources` : ressources à relire puis à importer depuis `/admin/import`.
+- `content/legal` : modèles de pages légales à compléter et à faire relire.
+
 ## Documentation
 
 [Audit](docs/AUDIT_BUILD.md), [architecture](docs/ARCHITECTURE.md), [base de données](docs/DATABASE.md),

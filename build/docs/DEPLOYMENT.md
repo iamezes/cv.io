@@ -13,7 +13,8 @@
 4. Authentication > Email : confirmation activée, mot de passe de 8 caractères minimum.
 5. Authentication > Email Templates : collez `supabase/templates/confirmation.html` et `recovery.html`. Avec les modèles par défaut, le lien ne fonctionne que dans le navigateur qui a fait la demande.
 6. Configurez un serveur SMTP. Celui fourni par Supabase est limité à quelques envois et n'est pas destiné à la production.
-7. Storage : vérifiez la taille maximale par fichier de votre formule avant d'envoyer des vidéos.
+7. Reportez le même SMTP dans `SMTP_URL` et `EMAIL_FROM` côté Vercel, pour les emails de bienvenue et d'achat.
+8. Storage : vérifiez la taille maximale par fichier de votre formule avant d'envoyer des vidéos.
 
 ## 2. Stripe
 
@@ -30,8 +31,9 @@
 ## 4. Avant d'ouvrir les ventes
 
 - [ ] Achat complet avec la carte de test `4242 4242 4242 4242`, puis remboursement
-- [ ] Emails d'inscription et de mot de passe reçus
-- [ ] Mentions légales, CGV, confidentialité et cookies publiées dans `/admin/contenus`, relues par l'exploitant
+- [ ] Emails d'inscription, de mot de passe, de bienvenue et d'achat reçus
+- [ ] Pages légales complétées à partir de `content/legal`, relues par un professionnel du droit, publiées dans `/admin/contenus`
+- [ ] Médiateur de la consommation choisi, question de la rétractation en ligne tranchée
 - [ ] Email de contact et chaîne YouTube vérifiés dans `/admin/contenus`
 - [ ] Formations et ressources chargées
 - [ ] Avantages des offres conformes au contenu réellement chargé (nombre de chapitres et de skills)

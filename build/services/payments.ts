@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/env";
+import { sendPurchase } from "@/services/email";
 
 type Buyer = { id: string; email: string };
 
@@ -106,9 +107,9 @@ export async function closeOpenSessions(userId: string) {
   const db = createAdminClient();
   const { data, error } = await db.from("orders").select("id, stripe_session_id").eq("user_id", userId).eq("status", "pending");
   if (error) throw new Error(error.message);
-  const stripe = createStripe();
   for (const order of data) {
     if (order.stripe_session_id) {
+      const stripe = createStripe();
       try {
         await stripe.checkout.sessions.expire(order.stripe_session_id);
       } catch {
@@ -152,6 +153,7 @@ export async function handleStripeEvent(event: Stripe.Event) {
         p_receipt: await receiptUrl(intent),
       });
       if (error) throw new Error(error.message);
+      if (data === "fulfilled") await sendPurchase(session.metadata.order_id);
       return data;
     }
     case "checkout.session.expired":

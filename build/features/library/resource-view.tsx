@@ -7,6 +7,9 @@ import { formatDate } from "@/lib/utils";
 import type { getResource } from "@/services/content";
 import { difficultyLabel, resourceAccess } from "./labels";
 
+/** L'en-tête d'un skill (---) s'affiche en bloc de code ; la copie garde le texte d'origine. */
+const showHeader = (text: string) => text.replace(/^---\n([\s\S]*?)\n---(?=\n|$)/, "```yaml\n$1\n```\n");
+
 type Props = { resource: NonNullable<Awaited<ReturnType<typeof getResource>>>; signedIn: boolean; favorite?: ReactNode; back: string };
 
 /** Le contenu n'est présent que si le RLS l'a renvoyé : rien de payant ne part vers le navigateur sinon. */
@@ -38,7 +41,7 @@ export function ResourceView({ resource: r, signedIn, favorite, back }: Props) {
       {c ? (
         <div className="mt-10 space-y-10">
           {c.instructions && <section><h2 className="title-sm mb-4">Instructions</h2><Markdown>{c.instructions}</Markdown></section>}
-          {c.content && <section className="card p-6 sm:p-8"><Markdown>{c.content}</Markdown></section>}
+          {c.content && <section className="card p-6 sm:p-8"><Markdown>{showHeader(c.content)}</Markdown></section>}
         </div>
       ) : (
         <div className="card mt-10 px-6 py-12 text-center">

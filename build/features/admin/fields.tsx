@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { createClient } from "@/lib/supabase/browser";
@@ -21,6 +21,14 @@ export function FieldInput({ field, value, options }: { field: Field; value: unk
   const id = useId();
   const [text, setText] = useState(() => display(field, value));
   const [on, setOn] = useState(() => Boolean(value ?? field.initial));
+  // Reprend ce qui a été saisi avant que React ne prenne la page en main (visible dans Safari).
+  useEffect(() => {
+    const el = document.getElementById(id);
+    /* eslint-disable react-hooks/set-state-in-effect -- lecture unique du DOM à l'ouverture, pas un état dérivé */
+    if (el instanceof HTMLInputElement && el.type === "checkbox") setOn(el.checked);
+    else if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLInputElement && el.type !== "file")) setText(el.value);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [id]);
   const help = field.help && <p id={`${id}-help`} className="mt-2 text-sm text-ink-3">{field.help}</p>;
   const common = { id, name: field.name, required: field.required, value: text, "aria-describedby": field.help ? `${id}-help` : undefined };
 

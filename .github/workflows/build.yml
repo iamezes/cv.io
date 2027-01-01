@@ -1,0 +1,62 @@
+name: BUILD
+
+on:
+  pull_request:
+    paths: ["build/**", ".github/workflows/build.yml"]
+  push:
+    branches: [main]
+    paths: ["build/**", ".github/workflows/build.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: build
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: build/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+      - name: Supabase et Stripe simulés en local
+        run: |
+          docker run -d -p 12111:12111 stripe/stripe-mock
+          npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta
+          # Clés de la base locale et jetable, créée pour ce test.
+          npx supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.secret_key=SUPABASE_SECRET_KEY \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE|SUPABASE_SECRET_KEY)' | tr -d '"' > .env.local
+          cat >> .env.local <<'ENV'
+          NEXT_PUBLIC_SITE_URL=http://localhost:3000
+          STRIPE_SECRET_KEY=sk_test_123
+          STRIPE_WEBHOOK_SECRET=whsec_test
+          STRIPE_API_BASE=http://127.0.0.1:12111
+          SMTP_URL=smtp://127.0.0.1:54325
+          EMAIL_FROM=BUILD <bonjour@example.test>
+          ENV
+          test "$(grep -c . .env.local)" = 9
+
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+      - run: BROWSER=firefox npm run test:e2e
+        if: ${{ !cancelled() }}
+      - run: BROWSER=webkit npm run test:e2e
+        if: ${{ !cancelled() }}

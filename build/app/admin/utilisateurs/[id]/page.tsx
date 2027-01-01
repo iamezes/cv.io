@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, Progress } from "@/components/ui";
-import { AccessToggle, RoleForm } from "@/features/admin/user-controls";
+import { AccessToggle, DeleteUserButton, RoleForm } from "@/features/admin/user-controls";
 import { ActivityList } from "@/features/member/activity";
 import { OrderStatus } from "@/features/offers/status";
 import { formatDate, formatPrice, plural } from "@/lib/utils";
 import { getUserDetail } from "@/services/admin";
+import { requireAdmin } from "@/services/auth";
 
 export const metadata: Metadata = { title: "Utilisateur" };
 
@@ -14,6 +15,7 @@ export default async function UserPage({ params }: PageProps<"/admin/utilisateur
   const { id } = await params;
   const u = /^[0-9a-f-]{36}$/.test(id) ? await getUserDetail(id) : null;
   if (!u) notFound();
+  const me = await requireAdmin();
   return (
     <>
       <Link href="/admin/utilisateurs" className="text-accent-soft hover:underline">Utilisateurs</Link>
@@ -27,6 +29,7 @@ export default async function UserPage({ params }: PageProps<"/admin/utilisateur
         <section className="card p-6"><h2 className="title-sm mb-5">Achats</h2>{u.orders.length ? <ul className="divide-y divide-line">{u.orders.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{o.offer_name}<span className="ml-2 text-sm text-ink-3">{formatDate(o.created_at)}</span></span><span className="flex items-center gap-3">{formatPrice(o.amount_cents, o.currency)}<OrderStatus status={o.status} /></span></li>)}</ul> : <p className="text-ink-2">Aucun achat.</p>}</section>
         <section className="card p-6"><h2 className="title-sm mb-5">Progression</h2>{u.progress.length ? <ul className="space-y-5">{u.progress.map((p) => <li key={p.course_id}><p className="mb-2">{p.title} <span className="text-sm text-ink-3">{p.completed} sur {plural(p.total, "chapitre")}</span></p><Progress done={p.completed} total={p.total} label={p.title} /></li>)}</ul> : <p className="text-ink-2">Aucune formation commencée.</p>}</section>
         <section className="card p-6 xl:col-span-2"><h2 className="title-sm mb-3">Activité récente</h2>{u.activity.length ? <ActivityList items={u.activity} /> : <p className="text-ink-2">Aucune activité.</p>}</section>
+        {id !== me.id && <section className="card p-6 xl:col-span-2"><h2 className="title-sm mb-3">Suppression</h2><p className="mb-5 max-w-2xl text-ink-2">Efface le profil, la progression et l&apos;historique. Les commandes payées et l&apos;email d&apos;achat sont conservés pour la comptabilité.</p><DeleteUserButton userId={id} email={u.profile.email} /></section>}
       </div>
     </>
   );

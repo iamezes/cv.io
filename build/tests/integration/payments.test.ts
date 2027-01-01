@@ -78,7 +78,7 @@ test("rembourser une commande ne retire pas un droit acquis par une autre", asyn
 test("passer à l'offre supérieure ne facture que la différence", async () => {
   const user = await makeUser();
   const extra = await makeContent();
-  const top = await ok(service.from("offers").insert({ slug: `top-${extra.s}`, name: "Top", price_cents: 26700, is_published: true }).select().single());
+  const top = await ok(service.from("offers").insert({ slug: `top-${extra.s}`, name: `Offre top ${c.s}`, price_cents: 26700, is_published: true }).select().single());
   await ok(service.from("offer_products").insert([c.product.id, extra.product.id].map((product_id) => ({ offer_id: top.id, product_id }))).select());
   const base = await order(user.id);
   await handleStripeEvent(event("checkout.session.completed", base.paid));

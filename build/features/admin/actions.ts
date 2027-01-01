@@ -4,11 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { listOrphanFiles } from "@/services/admin";
 import { requireAdmin } from "@/services/auth";
+import { closeOpenSessions } from "@/services/payments";
 import type { FormState } from "@/lib/form";
 import { getEntity } from "./entities";
 import { parseEntity } from "./parse";
+import { plural } from "@/lib/utils";
 import { settingKeys } from "./settings";
 
 // Chaque action revérifie le rôle, puis écrit avec la session de l'administrateur : le RLS s'applique aussi.
@@ -146,8 +150,49 @@ export async function saveSettings(_: FormState, form: FormData): Promise<FormSt
   const rows = settingKeys
     .filter((key) => form.has(key))
     .map((key) => ({ key, value: String(form.get(key)).replace(/\r\n/g, "\n").trim().slice(0, 50000) }));
+  // Un modèle de page légale non rempli ne doit pas être publié par mégarde.
+  if (rows.some((r) => /\[à compléter/i.test(r.value))) return { error: "Un texte contient encore « [À COMPLÉTER » : remplissez ou retirez ces passages avant d'enregistrer." };
   const { error } = await db.from("site_settings").upsert(rows);
   if (error) return { error: explain(error) };
   revalidatePath("/", "layout");
   return { success: "Contenus enregistrés." };
+}
+
+/** Suppression d'un membre par un administrateur, mêmes effets que la suppression en libre-service. */
+export async function deleteUser(userId: string): Promise<FormState> {
+  const me = await requireAdmin();
+  const id = z.uuid().parse(userId);
+  if (id === me.id) return { error: "Supprimez votre propre compte depuis votre profil." };
+  if (!(await closeOpenSessions(id))) return { error: "Un paiement de ce membre est en cours de confirmation. Réessayez dans quelques minutes." };
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.deleteUser(id);
+  if (error) {
+    console.error("Suppression d'un membre", id, error.message);
+    return { error: "La suppression a échoué. Réessayez." };
+  }
+  // Le déclencheur a journalisé la suppression sans connaître son auteur.
+  const { error: logError } = await admin.from("activity_logs").update({ actor_id: me.id }).eq("action", "account.deleted").eq("entity_id", id);
+  if (logError) console.error("Journal de suppression", id, logError.message);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/utilisateurs");
+}
+
+/** Supprime les fichiers confirmés à l'écran, à condition qu'ils soient toujours inutilisés. */
+export async function deleteOrphanFiles(paths: string[]): Promise<FormState> {
+  await requireAdmin();
+  const wanted = new Set(z.array(z.string()).max(1000).parse(paths));
+  const files = (await listOrphanFiles()).filter((f) => wanted.has(f.path));
+  const storage = (await createClient()).storage;
+  let removed = 0;
+  for (const bucket of ["media", "private"]) {
+    const names = files.filter((f) => f.bucket === bucket).map((f) => f.path);
+    for (let i = 0; i < names.length; i += 100) {
+      const { data, error } = await storage.from(bucket).remove(names.slice(i, i + 100));
+      if (error) console.error("Nettoyage des fichiers", error.message);
+      removed += data?.length ?? 0;
+    }
+  }
+  revalidatePath("/admin/fichiers");
+  if (removed < files.length) return { error: `${removed} sur ${files.length} supprimés. Réessayez pour les autres.` };
+  return { success: `${plural(removed, "fichier supprimé", "fichiers supprimés")}.` };
 }

@@ -14,6 +14,11 @@ export const formatDate = (iso: string, withTime = false) =>
     timeZone: "Europe/Paris",
   }).format(new Date(iso));
 
+export const formatSize = (bytes: number) =>
+  bytes < 1_000_000
+    ? `${Math.max(1, Math.round(bytes / 1000))} ko`
+    : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(bytes / 1_000_000)} Mo`;
+
 export const percent = (done: number, total: number) => (total ? Math.floor((done / total) * 100) : 0);
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
