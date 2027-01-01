@@ -50,6 +50,7 @@ create table public.offers (
   currency text not null default 'eur' check (currency ~ '^[a-z]{3}$'),
   benefits text[] not null default '{}',
   is_highlighted boolean not null default false,
+  deduct_previous boolean not null default true,
   is_published boolean not null default false,
   position integer not null default 0,
   created_at timestamptz not null default now(),
@@ -72,7 +73,10 @@ create table public.orders (
   offer_name text not null,
   product_ids uuid[] not null,
   amount_cents integer not null check (amount_cents >= 0),
+  deducted_cents integer not null default 0 check (deducted_cents >= 0),
   currency text not null,
+  -- Accord exprès pour l'accès immédiat et renoncement au droit de rétractation.
+  terms_accepted_at timestamptz not null default now(),
   status public.order_status not null default 'pending',
   stripe_session_id text unique,
   paid_at timestamptz,

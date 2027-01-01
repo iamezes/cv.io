@@ -6,6 +6,30 @@ import { siteUrl } from "@/lib/env";
 
 type Buyer = { id: string; email: string };
 
+/**
+ * Prix réel pour cet acheteur. Passer à une offre supérieure ne coûte que la différence :
+ * on déduit le plus gros achat encore valable dont tous les droits sont inclus dans la nouvelle offre.
+ */
+export async function quoteOffer(userId: string, price: number, deductPrevious: boolean, productIds: string[]) {
+  const db = createAdminClient();
+  const [owned, orders] = await Promise.all([
+    db.from("user_entitlements").select("product_id, order_id").eq("user_id", userId).is("revoked_at", null),
+    db.from("orders").select("id, product_ids, deducted_cents, payments(amount_cents, refunded_cents)").eq("user_id", userId).eq("status", "paid"),
+  ]);
+  if (owned.error || orders.error) throw new Error((owned.error ?? orders.error)!.message);
+  const has = new Set(owned.data.map((e) => e.product_id));
+  // Un achat dont l'accès a été révoqué n'est pas déduit.
+  const active = new Set(owned.data.map((e) => e.order_id));
+  const credit = Math.max(
+    0,
+    ...orders.data
+      .filter((o) => active.has(o.id) && o.product_ids.every((id) => productIds.includes(id)))
+      .map((o) => o.deducted_cents + o.payments.reduce((sum, p) => sum + p.amount_cents - p.refunded_cents, 0)),
+  );
+  const amount = deductPrevious ? Math.max(50, price - credit) : price;
+  return { owned: productIds.every((id) => has.has(id)), amount, deducted: price > amount ? price - amount : 0 };
+}
+
 /** Crée la commande puis la session Stripe. Le prix vient toujours de la base, jamais du navigateur. */
 export async function createCheckout(user: Buyer, offerSlug: string) {
   const db = createAdminClient();
@@ -20,14 +44,11 @@ export async function createCheckout(user: Buyer, offerSlug: string) {
   const productIds = offer.offer_products.map((p) => p.product_id);
   if (!productIds.length) return { error: "Cette offre n'est pas encore configurée." };
 
-  const { data: owned, error: ownedError } = await db
-    .from("user_entitlements")
-    .select("product_id")
-    .eq("user_id", user.id)
-    .is("revoked_at", null);
-  if (ownedError) throw new Error(ownedError.message);
-  const has = new Set(owned.map((e) => e.product_id));
-  if (productIds.every((id) => has.has(id))) return { error: "Vous avez déjà accès à tout le contenu de cette offre." };
+  const quote = await quoteOffer(user.id, offer.price_cents, offer.deduct_previous, productIds);
+  if (quote.owned) return { error: "Tu as déjà accès à tout le contenu de cette offre." };
+
+  if (!(await closeOpenSessions(user.id)))
+    return { error: "Un paiement précédent est en cours de confirmation. Retrouve-le dans tes achats." };
 
   const { data: order, error: orderError } = await db
     .from("orders")
@@ -37,7 +58,8 @@ export async function createCheckout(user: Buyer, offerSlug: string) {
       offer_id: offer.id,
       offer_name: offer.name,
       product_ids: productIds,
-      amount_cents: offer.price_cents,
+      amount_cents: quote.amount,
+      deducted_cents: quote.deducted,
       currency: offer.currency,
     })
     .select("id")
@@ -58,13 +80,13 @@ export async function createCheckout(user: Buyer, offerSlug: string) {
             quantity: 1,
             price_data: {
               currency: offer.currency,
-              unit_amount: offer.price_cents,
+              unit_amount: quote.amount,
               product_data: { name: `BUILD — ${offer.name}` },
             },
           },
         ],
         success_url: `${siteUrl()}/espace/achats?commande=${order.id}`,
-        cancel_url: `${siteUrl()}/tarifs?annule=1`,
+        cancel_url: `${siteUrl()}/commande?offre=${offer.slug}&annule=1`,
       },
       { idempotencyKey: order.id },
     );
@@ -75,8 +97,29 @@ export async function createCheckout(user: Buyer, offerSlug: string) {
   } catch (e) {
     await db.from("orders").update({ status: "failed" }).eq("id", order.id);
     console.error("Stripe checkout", e);
-    return { error: "Le paiement est momentanément indisponible. Réessayez dans quelques instants." };
+    return { error: "Le paiement est momentanément indisponible. Réessaie dans quelques instants." };
   }
+}
+
+/** Ferme les pages de paiement restées ouvertes, pour qu'on ne puisse pas payer deux fois. */
+async function closeOpenSessions(userId: string) {
+  const db = createAdminClient();
+  const { data, error } = await db.from("orders").select("id, stripe_session_id").eq("user_id", userId).eq("status", "pending");
+  if (error) throw new Error(error.message);
+  const stripe = createStripe();
+  for (const order of data) {
+    if (order.stripe_session_id) {
+      try {
+        await stripe.checkout.sessions.expire(order.stripe_session_id);
+      } catch {
+        // Déjà expirée, ou déjà payée : dans ce dernier cas on attend le webhook.
+        const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id).catch(() => null);
+        if (session?.status === "complete") return false;
+      }
+    }
+    await db.from("orders").update({ status: "expired" }).eq("id", order.id).eq("status", "pending");
+  }
+  return true;
 }
 
 const idOf = (ref: string | { id: string } | null) => (typeof ref === "string" ? ref : ref?.id);

@@ -74,3 +74,23 @@ test("rembourser une commande ne retire pas un droit acquis par une autre", asyn
   await handleStripeEvent(event("charge.refunded", { payment_intent: a.paid.payment_intent, amount_refunded: 9700 }));
   expect(await access()).toBe(1);
 });
+
+test("passer à l'offre supérieure ne facture que la différence", async () => {
+  const user = await makeUser();
+  const extra = await makeContent();
+  const top = await ok(service.from("offers").insert({ slug: `top-${extra.s}`, name: "Top", price_cents: 26700, is_published: true }).select().single());
+  await ok(service.from("offer_products").insert([c.product.id, extra.product.id].map((product_id) => ({ offer_id: top.id, product_id }))).select());
+  const base = await order(user.id);
+  await handleStripeEvent(event("checkout.session.completed", base.paid));
+  expect((await createCheckout(user, top.slug)).url).toBeTruthy();
+  const o = await ok(service.from("orders").select("amount_cents, deducted_cents").eq("offer_id", top.id).single());
+  expect(o).toEqual({ amount_cents: 17000, deducted_cents: 9700 });
+});
+
+test("recommencer une commande ferme la précédente", async () => {
+  const user = await makeUser();
+  await createCheckout(user, c.offer.slug);
+  await createCheckout(user, c.offer.slug);
+  const rows = await ok(service.from("orders").select("status").eq("user_id", user.id).order("created_at"));
+  expect(rows.map((r) => r.status)).toEqual(["expired", "pending"]);
+});

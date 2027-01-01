@@ -47,10 +47,10 @@ export async function makeContent() {
   const course = await ok(
     service.from("courses").insert({ slug: `c-${s}`, title: `Formation ${s}`, product_id: product.id, is_published: true }).select().single(),
   );
-  const module = await ok(service.from("course_modules").insert({ course_id: course.id, title: `Module ${s}` }).select().single());
+  const mod = await ok(service.from("course_modules").insert({ course_id: course.id, title: `Module ${s}` }).select().single());
   const mk = async (title: string, position: number, extra = {}) => {
     const l = await ok(
-      service.from("lessons").insert({ module_id: module.id, title, position, is_published: true, ...extra }).select().single(),
+      service.from("lessons").insert({ module_id: mod.id, title, position, is_published: true, ...extra }).select().single(),
     );
     await ok(service.from("lesson_contents").insert({ lesson_id: l.id, body: `SECRET ${title}` }).select());
     return l;
@@ -67,5 +67,5 @@ export async function makeContent() {
       .single(),
   );
   await ok(service.from("resource_contents").insert({ resource_id: resource.id, content: `Contenu payant ${s}` }).select());
-  return { s, product, offer, course, module, preview, lesson, draft, resource };
+  return { s, product, offer, course, module: mod, preview, lesson, draft, resource };
 }

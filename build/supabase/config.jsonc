@@ -252,8 +252,8 @@
 
     "email": {
       "template": {
-        "confirmation": { "subject": "Confirmez votre adresse email", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Réinitialisez votre mot de passe", "content_path": "./supabase/templates/recovery.html" }
+        "confirmation": { "subject": "Confirme ton adresse email", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Réinitialise ton mot de passe", "content_path": "./supabase/templates/recovery.html" }
       },
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
       // To block new signups only, set enable_signup = false under [auth] instead.

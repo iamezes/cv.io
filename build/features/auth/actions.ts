@@ -11,25 +11,25 @@ import type { FormState } from "@/lib/form";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Adresse email invalide."));
 const password = z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères.").max(72, "72 caractères maximum.");
-const fullName = z.string().trim().min(1, "Indiquez votre nom.").max(120, "120 caractères maximum.");
+const fullName = z.string().trim().min(1, "Indique ton nom.").max(120, "120 caractères maximum.");
 
 const messages: Record<string, string> = {
   invalid_credentials: "Email ou mot de passe incorrect.",
-  email_not_confirmed: "Confirmez d'abord votre adresse grâce au lien reçu par email.",
-  over_email_send_rate_limit: "Trop d'emails envoyés. Patientez quelques minutes.",
-  over_request_rate_limit: "Trop de tentatives. Patientez quelques minutes.",
-  same_password: "Choisissez un mot de passe différent de l'actuel.",
+  email_not_confirmed: "Confirme d'abord ton adresse grâce au lien reçu par email.",
+  over_email_send_rate_limit: "Trop d'emails envoyés. Patiente quelques minutes.",
+  over_request_rate_limit: "Trop de tentatives. Patiente quelques minutes.",
+  same_password: "Choisis un mot de passe différent de l'actuel.",
   weak_password: "Ce mot de passe est trop faible.",
 };
 const fail = (code: string | undefined, fields?: Record<string, string>): FormState => ({
-  error: messages[code ?? ""] ?? "Une erreur est survenue. Réessayez dans quelques instants.",
+  error: messages[code ?? ""] ?? "Une erreur est survenue. Réessaie dans quelques instants.",
   fields,
 });
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const fields = { email: text(form, "email") };
-  const input = z.object({ email, password: z.string().min(1, "Indiquez votre mot de passe.") }).safeParse(Object.fromEntries(form));
+  const input = z.object({ email, password: z.string().min(1, "Indique ton mot de passe.") }).safeParse(Object.fromEntries(form));
   if (!input.success) return { error: input.error.issues[0].message, fields };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(input.data);
@@ -58,7 +58,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     redirect(next);
   }
   // Même réponse si le compte existe déjà, pour ne pas révéler les adresses inscrites.
-  return { success: `Un email de confirmation a été envoyé à ${input.data.email}. Ouvrez le lien pour activer votre compte.` };
+  return { success: `Un email de confirmation a été envoyé à ${input.data.email}. Ouvre le lien pour activer ton compte.` };
 }
 
 export async function signOut() {
@@ -88,7 +88,7 @@ export async function updatePassword(_: FormState, form: FormData): Promise<Form
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: input.data });
   if (error) return fail(error.code);
-  return { success: "Votre mot de passe a été modifié." };
+  return { success: "Ton mot de passe a été modifié." };
 }
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {

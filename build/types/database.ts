@@ -225,28 +225,28 @@ isOneToOne: false
                   ]
                 },"offers": {
                   Row: {
-                    "benefits": (string)[],"created_at": string,"currency": string,"description": string,"id": string,"is_highlighted": boolean,"is_published": boolean,"name": string,"position": number,"price_cents": number,"slug": string,"tagline": string,"updated_at": string
+                    "benefits": (string)[],"created_at": string,"currency": string,"deduct_previous": boolean,"description": string,"id": string,"is_highlighted": boolean,"is_published": boolean,"name": string,"position": number,"price_cents": number,"slug": string,"tagline": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "benefits"?: (string)[],"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"is_highlighted"?: boolean,"is_published"?: boolean,"name": string,"position"?: number,"price_cents": number,"slug": string,"tagline"?: string,"updated_at"?: string
+                    "benefits"?: (string)[],"created_at"?: string,"currency"?: string,"deduct_previous"?: boolean,"description"?: string,"id"?: string,"is_highlighted"?: boolean,"is_published"?: boolean,"name": string,"position"?: number,"price_cents": number,"slug": string,"tagline"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "benefits"?: (string)[],"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"is_highlighted"?: boolean,"is_published"?: boolean,"name"?: string,"position"?: number,"price_cents"?: number,"slug"?: string,"tagline"?: string,"updated_at"?: string
+                    "benefits"?: (string)[],"created_at"?: string,"currency"?: string,"deduct_previous"?: boolean,"description"?: string,"id"?: string,"is_highlighted"?: boolean,"is_published"?: boolean,"name"?: string,"position"?: number,"price_cents"?: number,"slug"?: string,"tagline"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"orders": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"currency": string,"email": string,"id": string,"offer_id": string | null,"offer_name": string,"paid_at": string | null,"product_ids": (string)[],"status": Database["public"]['Enums']["order_status"],"stripe_session_id": string | null,"updated_at": string,"user_id": string | null
+                    "amount_cents": number,"created_at": string,"currency": string,"deducted_cents": number,"email": string,"id": string,"offer_id": string | null,"offer_name": string,"paid_at": string | null,"product_ids": (string)[],"status": Database["public"]['Enums']["order_status"],"stripe_session_id": string | null,"terms_accepted_at": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"currency": string,"email": string,"id"?: string,"offer_id"?: string | null,"offer_name": string,"paid_at"?: string | null,"product_ids": (string)[],"status"?: Database["public"]['Enums']["order_status"],"stripe_session_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents": number,"created_at"?: string,"currency": string,"deducted_cents"?: number,"email": string,"id"?: string,"offer_id"?: string | null,"offer_name": string,"paid_at"?: string | null,"product_ids": (string)[],"status"?: Database["public"]['Enums']["order_status"],"stripe_session_id"?: string | null,"terms_accepted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"email"?: string,"id"?: string,"offer_id"?: string | null,"offer_name"?: string,"paid_at"?: string | null,"product_ids"?: (string)[],"status"?: Database["public"]['Enums']["order_status"],"stripe_session_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"deducted_cents"?: number,"email"?: string,"id"?: string,"offer_id"?: string | null,"offer_name"?: string,"paid_at"?: string | null,"product_ids"?: (string)[],"status"?: Database["public"]['Enums']["order_status"],"stripe_session_id"?: string | null,"terms_accepted_at"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {

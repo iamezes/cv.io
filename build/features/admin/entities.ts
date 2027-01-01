@@ -181,6 +181,7 @@ export const entities = {
       { name: "description", label: "Description", type: "textarea" },
       { name: "benefits", label: "Avantages", type: "list", help: "Un par ligne." },
       { name: "is_highlighted", label: "Mettre en avant", type: "boolean" },
+      { name: "deduct_previous", label: "Déduire l'achat précédent", type: "boolean", initial: true, help: "Un client qui possède une offre incluse ne paie que la différence." },
       published,
     ],
   },

@@ -47,7 +47,8 @@ export async function saveProgress(lessonId: string, input: { completed?: boolea
 
 export async function buyOffer(_: FormState, form: FormData): Promise<FormState> {
   const slug = String(form.get("offer") ?? "");
-  const user = await requireUser(`/tarifs?offre=${encodeURIComponent(slug)}`);
+  const user = await requireUser(`/commande?offre=${encodeURIComponent(slug)}`);
+  if (form.get("terms") !== "on") return { error: "Coche la case pour accepter l'accès immédiat et les conditions de vente." };
   const result = await createCheckout(user, slug);
   if (result.url) redirect(result.url);
   return { error: result.error };
